@@ -1,4 +1,4 @@
-Name 	    := prog
+NAME 	    := prog
 
 # variables
 
@@ -22,7 +22,7 @@ OBJS        := $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	$(CC) $(C_FLAGS) -o $@ $^
+	$(CC) $(C_FLAGS) -o $(NAME) $(OBJS) $(LIBS)
 
 # $@ = target, $< = first prerequisite
 

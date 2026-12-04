@@ -24,6 +24,8 @@ typedef struct {
     double m1;        /* mass of the first star (in solar masses) */
     double m2;        /* mass of the second star; 0.0 for single stars */
     int is_binary;    /* 1 = binary system, 0 = single star */
+    double ltot;      // ILG: adding in a 'column' for the observed luminosity of the system.
+    double mObs;      // ILG: adding in a 'column' for the observed mass, which may be the observer seeing two stars as one.
 } Star;
 
 

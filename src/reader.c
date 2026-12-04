@@ -158,12 +158,16 @@ int read_cluster(const char *path, Cluster *cluster) {
             cluster->stars[index].m1 = a;
             cluster->stars[index].m2 = 0.0;
             cluster->stars[index].is_binary = 0;
+            cluster->stars[index].ltot=0.0;
+            cluster->stars[index].mObs=0.0;
             index++;
         } else if (values == 2) {
             /* Binary system: both masses are stored. */
             cluster->stars[index].m1 = a;
             cluster->stars[index].m2 = b;
             cluster->stars[index].is_binary = 1;
+            cluster->stars[index].ltot=0.0;
+            cluster->stars[index].mObs=0.0;
             index++;
         }
         /* values == -1 (empty line): nothing is stored. */

@@ -16,7 +16,10 @@
 
 
 #include <stdio.h>
+#include <stddef.h>
+#include <math.h>
 #include "reader.h"
+#include "functions.h"
 
 //0 = success, anything else = error.
 // "void" means it takes no command line arguments.
@@ -47,11 +50,6 @@ int main (void)
                    rel.mbol[0], rel.mass[0]);
         }
 
-        /* We are done with the relation data, so free its memory now.
-         *      "&rel" passes the address again, so free_relation() can set the
-         *      pointers to NULL afterwards. */
-        free_relation(&rel);
-
 
         /* ============================================================
          * PART 2: read star cluster files
@@ -70,6 +68,7 @@ int main (void)
 
         /* Cluster variable is only the container. The array of stars is reserved inside read_cluster(). */
             Cluster c;
+
 
 
         if (read_cluster(files[f], &c) != 0) {
@@ -101,29 +100,75 @@ int main (void)
                c.count, binaries);
 
 
-        /* Print the first five entries as a check that the data was read correctly.*/
+        // ILG: adding the luminosity loop through all the stars here. Have to split them into binaries and singles because otherwise we end up with a small additional luminosity in the single stars
 
-        printf("\nFirst 5 entries:\n");
+        for ( int i=0; i<c.count; i++)
+        {
+            if (c.stars[i].is_binary)
+            {
+                //calculate l1 and l2;
+                //printf("CURRENT input mass is %f.\n", c.stars[i].m1);
 
-        /* The condition "i < 5 && i < c.count" stops at 5 entries,
-         *      or earlier if the cluster has fewer than 5 entries. */
-        for (int i = 0; i < 5 && i < c.count; i++) {
-            if (c.stars[i].is_binary) {
-                /* Binary: print both masses. */
-                printf("  Binary system: %f + %f\n",
-                       c.stars[i].m1, c.stars[i].m2);
-            } else {
-                /* Single star: only m1 is meaningful. */
-                printf("  Single star:   %f\n", c.stars[i].m1);
+                double l1 = MtoL(c.stars[i].m1, &rel, rel.count);
+                double l2 = MtoL(c.stars[i].m2, &rel, rel.count);
+
+                c.stars[i].ltot = l1+l2;
+                c.stars[i].mObs = LtoM(c.stars[i].ltot, &rel, rel.count);
+
+                //printf("this star's luminosity is %f L\u2299.\n", c.stars[i].ltot);
+                //printf("this binary star's observed mass is %f M\u2299.\n", c.stars[i].mObs);
+            }
+
+            else
+            {
+                // calculate l1, assign l2 as 0. This is overcomplicated for sure, given I don't even need to convert the mass, but it keeps everything looking similar. If doing HPC, then comment this bit out I guess, and just make m_obs = m1.
+
+                double l1 = MtoL(c.stars[i].m1, &rel, rel.count);
+
+                c.stars[i].ltot = l1;
+                c.stars[i].mObs = LtoM(c.stars[i].ltot, &rel, rel.count);
+
+                // printf("this star's observed mass is %f M\u2299.\n", c.stars[i].mObs);
+                // printf("this star's luminosity is %f L\u2299.\n", c.stars[i].ltot);
             }
         }
 
 
+        /* Print the first five entries as a check that the data was read correctly. ILG editing to also print the observed mass if it were a single system*/
+
+        int n = 15;
+
+
+        printf("\nFirst %d entries:\n", n);
+
+        /* The condition "i < 5 && i < c.count" stops at 5 entries,
+         *      or earlier if the cluster has fewer than 5 entries. */
+        for (int i = 0; i < n && i < c.count; i++) {
+            if (c.stars[i].is_binary) {
+                /* Binary: print both masses. */
+                printf("  Binary system: %f + %f. Observed mass: %f\n",
+                       c.stars[i].m1, c.stars[i].m2, c.stars[i].mObs);
+            } else {
+                /* Single star: only m1 is meaningful. */
+                printf("  Single star:   %f.            Observed mass: %f\n", c.stars[i].m1, c.stars[i].mObs);
+            }
+        }
 
         /* Free the memory before the next file */
 
-
         free_cluster(&c);
         }
+
+
+
+
+        /* We are done with the relation data, so free its memory now.
+         *      "&rel" passes the address again, so free_relation() can set the
+         *      pointers to NULL afterwards. */
+
+        free_relation(&rel);
+
+
+
         return 0;
 }
