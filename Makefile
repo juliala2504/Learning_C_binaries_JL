@@ -34,10 +34,17 @@ clean:
 	rm -r $(BUILD_DIR)
 	rm $(NAME)
 
+
+plot: all
+	mkdir -p output
+	./$(NAME)
+	python3 scripts/plot_binaries.py
+
 #   SPECS
 
 .PHONY: all
 .PHONY: clean
+.PHONY: plot
 
 -include $(DEPS)
 

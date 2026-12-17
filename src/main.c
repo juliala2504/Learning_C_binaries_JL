@@ -20,6 +20,7 @@
 #include <math.h>
 #include "reader.h"
 #include "functions.h"
+#include "output.h"
 
 //0 = success, anything else = error.
 // "void" means it takes no command line arguments.
@@ -153,6 +154,20 @@ int main (void)
                 printf("  Single star:   %f.            Observed mass: %f\n", c.stars[i].m1, c.stars[i].mObs);
             }
         }
+
+
+        // part 3: apparent and true masses for plot
+        const char *outs[] = {
+            "output/SC100Myr_out.dat",
+            "output/SC200Myr_out.dat",
+            "output/SC300Myr_out.dat"
+        };
+        
+        if (write_comparison(outs[f], &c) != 0) {
+            return 1;
+        }
+
+
 
         /* Free the memory before the next file */
 
